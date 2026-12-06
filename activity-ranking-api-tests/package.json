@@ -1,0 +1,28 @@
+{
+  "name": "activity-ranking-api-tests",
+  "version": "1.0.0",
+  "description": "Spec-first BDD tests for Activity Ranking API - City-Based Weather Forecast Integration (Open-Meteo)",
+  "scripts": {
+    "test": "cucumber-js",
+    "test:smoke": "cucumber-js --tags @smoke",
+    "test:regression": "cucumber-js --tags @regression",
+    "test:contract": "cucumber-js --tags @contract",
+    "test:mock": "cross-env USE_MOCK_OPEN_METEO=true cucumber-js",
+    "build": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "mock:server": "ts-node src/mock/server.ts",
+    "report": "node scripts/generate-report.js",
+    "mock": "ts-node src/mock/server.ts"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^10.8.0",
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^20.12.0",
+    "cross-env": "^7.0.3",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.6.0"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}

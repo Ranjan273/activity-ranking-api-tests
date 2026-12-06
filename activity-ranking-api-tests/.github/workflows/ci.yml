@@ -1,0 +1,53 @@
+name: API BDD Tests - Activity Ranking
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  bdd-api-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npm run build
+      - name: Install Playwright (APIRequestContext)
+        run: npx playwright install --with-deps chromium
+      - name: Start Open-Meteo mock
+        run: |
+          nohup npx ts-node src/mock/openMeteoMockServer.ts > mock.log 2>&1 &
+          sleep 3
+          cat mock.log || true
+      - name: Run BDD suite (mocked Open-Meteo, expected RED until API exists)
+        env:
+          BASE_URL: ${{ vars.BASE_URL || 'http://localhost:3000' }}
+          USE_MOCK_OPEN_METEO: 'true'
+        run: npm test
+        continue-on-error: true
+        id: bdd
+      - name: Upload Cucumber report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cucumber-report
+          path: |
+            reports/cucumber.html
+            reports/cucumber.json
+          if-no-files-found: warn
+      - name: Upload mock logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mock-logs
+          path: mock.log
+          if-no-files-found: warn
